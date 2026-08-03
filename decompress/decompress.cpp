@@ -179,7 +179,7 @@ void initialize(Ctx& ctx)
   load_next_entry(ctx);
 }
 
-bool invalid(Ctx& ctx)
+bool valid_header(Ctx& ctx)
 {
   return
     ctx.compressed_size > 0 and
@@ -247,7 +247,7 @@ bool decompress(FILE* input, FILE* output)
 
   initialize(ctx);
 
-  if (invalid(ctx)) {
+  if (not valid_header(ctx)) {
     return false;
   }
 
