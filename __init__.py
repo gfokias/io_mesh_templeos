@@ -35,8 +35,8 @@ class ImportTOSSprite(base.ImportBase):
     filter_glob: StringProperty(default="*.spt", options={'HIDDEN'})
 
     def execute(self, context):
-        for file in self.files:
-            import_sprite.load(self, context, file, self.scale)
+        for file in self.get_files():
+            import_sprite.load(self, context, file, self.scale, self.get_palette())
         return { 'FINISHED' }
 
 class ExportTOSSprite(base.ExportBase):

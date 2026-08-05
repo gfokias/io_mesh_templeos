@@ -2,14 +2,14 @@ import struct
 from . import binary_sprite_export
 
 def save(operator, context, file_path, scale, use_selection, use_visible):
-    data = get_data(operator, context, file_path, scale, use_selection, use_visible)
+    data = get_data(context, scale, use_selection, use_visible)
 
     with open(file_path, 'wb') as file:
         file.write(data)
 
     return { 'FINISHED' }
 
-def get_data(operator, context, file_path, scale, use_selection, use_visible):
+def get_data(context, scale, use_selection, use_visible):
     sprite_data = b""
 
     if use_selection:

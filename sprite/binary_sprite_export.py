@@ -30,4 +30,4 @@ def to_triangles(polygons):
 def split_face(a, b, c, *rest):
     if len(rest) == 0:
         return []
-    return split_face(b, c, *rest) + [(a, b, c)]
+    return split_face(a, c, *rest) + [(a, b, c)]

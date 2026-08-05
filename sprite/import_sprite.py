@@ -1,2 +1,45 @@
-def load(operator, context, file_path, scale):
-    pass
+from . import binary_sprite_import
+import bpy
+
+def load(operator, context, file_path, scale, palette):
+    # todo: textures
+    with open(file_path, 'rb') as file:
+        objects = create_blender_mesh_objects(file.read(), scale, palette)
+
+        for object in objects:
+            context.collection.objects.link(object)
+
+def create_blender_mesh_objects(data, scale, palette):
+    objects = []
+    meshes = binary_sprite_import.meshes_from_sprite(data, scale)
+
+    for mesh in meshes:
+        object_mesh = bpy.data.meshes.new("Mesh")
+        object_mesh.from_pydata(mesh.vertices, [], get_faces(mesh.triangles))
+
+        materials = create_color_materials(object_mesh, palette)
+
+        for index, face in enumerate(object_mesh.polygons):
+            face.material_index = mesh.triangles[index].color
+
+        object = bpy.data.objects.new("Mesh", object_data=object_mesh)
+        objects.append(object)
+
+    return objects
+
+def get_faces(triangles):
+    return list(map(lambda tri: (tri.a, tri.b, tri.c), triangles))
+
+def create_color_materials(mesh, palette):
+    materials = []
+
+    for index, color in enumerate(palette):
+        material = bpy.data.materials.new(f"TempleOS {index}")
+        material.diffuse_color = [color.r, color.g, color.b, 1.0]
+
+        mesh.materials.append(material)
+        materials.append(material)
+
+    return materials
+
+

@@ -1,4 +1,10 @@
-from .binary_sprite import Sprite
+from .binary_sprite import (
+    Sprite,
+    SpriteMesh,
+    SpriteVertex,
+    SpriteTri
+)
+import struct
 
 STATIC_SPRITE_LENGTHS = {
     Sprite.END: 0,
@@ -20,7 +26,7 @@ STATIC_SPRITE_LENGTHS = {
     Sprite.ARROW: 16,
 }
 
-def meshes_from_sprites(data, scale):
+def meshes_from_sprite(data, scale):
     meshes = []
 
     def read(n):
@@ -72,9 +78,9 @@ def mesh_from_mesh_sprite(read, scale):
     triangle_length = read_int(read)
 
     for _ in range(0, vertex_length):
-        x = read_int(read)
-        y = read_int(read)
-        z = read_int(read)
+        x = read_int(read) * scale
+        y = read_int(read) * scale
+        z = read_int(read) * scale
         mesh.vertices.append(SpriteVertex(x, y, z))
 
     for _ in range(0, triangle_length):

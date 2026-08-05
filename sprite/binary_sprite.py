@@ -68,4 +68,3 @@ STATIC_SPRITE_LENGTHS = {
     Sprite.FLOOD_FILL_NOT: 8,
     Sprite.ARROW: 16,
 }
-
