@@ -5,6 +5,7 @@ from .binary_sprite import (
     SpriteTri
 )
 import struct
+import io
 
 STATIC_SPRITE_LENGTHS = {
     Sprite.END: 0,
@@ -28,29 +29,21 @@ STATIC_SPRITE_LENGTHS = {
 
 def meshes_from_sprite(data, scale):
     meshes = []
+    reader = io.BytesIO(data)
 
-    def read(n):
-        nonlocal data
-
-        assert len(data) >= n
-        value = data[:n]
-        data = data[n:]
-
-        return value
-
-    while len(data) > 0:
-        sprite = read_byte(read)
+    while reader.tell() < len(data):
+        sprite = read_byte(reader.read)
 
         match sprite:
             case Sprite.SHIFTABLE_MESH:
-                mesh = mesh_from_shiftable_mesh_sprite(read, scale)
+                mesh = mesh_from_shiftable_mesh_sprite(reader.read, scale)
 
             case Sprite.MESH:
-                mesh = mesh_from_mesh_sprite(read, scale)
+                mesh = mesh_from_mesh_sprite(reader.read, scale)
 
             case _:
                 mesh = None
-                skip_sprite(sprite, read)
+                skip_sprite(sprite, reader.read)
 
         if mesh is not None:
             meshes.append(mesh)

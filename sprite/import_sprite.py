@@ -4,12 +4,12 @@ import bpy
 def load(operator, context, file_path, scale, palette):
     # todo: textures
     with open(file_path, 'rb') as file:
-        objects = create_blender_mesh_objects(file.read(), scale, palette)
+        objects = create_mesh_objects_from_sprite(file.read(), scale, palette)
 
         for object in objects:
             context.collection.objects.link(object)
 
-def create_blender_mesh_objects(data, scale, palette):
+def create_mesh_objects_from_sprite(data, scale, palette):
     objects = []
     meshes = binary_sprite_import.meshes_from_sprite(data, scale)
 
@@ -34,7 +34,8 @@ def create_color_materials(mesh, palette):
     materials = []
 
     for index, color in enumerate(palette):
-        material = bpy.data.materials.new(f"TempleOS {index}")
+        material = bpy.data.materials.new(f"TempleOS Texture {index}")
+        material["TempleOS Index"] = index
         material.diffuse_color = [color.r, color.g, color.b, 1.0]
 
         mesh.materials.append(material)
