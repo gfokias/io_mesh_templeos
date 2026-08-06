@@ -4,12 +4,14 @@ from bpy.props import (
     BoolProperty,
     FloatProperty,
     FloatVectorProperty,
+    PointerProperty,
     StringProperty,
 )
 
 from bpy_extras.io_utils import (
     ImportHelper,
     ExportHelper,
+    orientation_helper,
     poll_file_object_drop,
 )
 
@@ -18,18 +20,26 @@ C_55 = 0.091
 C_AA = 0.402
 C_FF = 1.000
 
-class Base:
-    """
-    Base class for all Operators.
-    Provides scale and color properties,
-    draw and get_pallete.
-    """
+@orientation_helper(axis_forward = '-Z', axis_up = 'Y')
+class TransformPropertyGroup(bpy.types.PropertyGroup):
     scale: FloatProperty(
         name = "Scale",
-        min = 0.0001, max = 1.0,
-        default = 0.01,
+        min = 1.0, max = 1000.0,
+        default = 100.0,
     )
 
+    def draw(self, layout, context):
+        header, body = layout.panel("TOS_transform")
+        header.label(text = "Transform")
+        if body:
+            body.prop(self, "scale")
+            body.prop(self, "axis_forward")
+            body.prop(self, "axis_up")
+
+    def get(self):
+        return [self.scale, self.axis_forward, self.axis_up]
+
+class PalettePropertyGroup(bpy.types.PropertyGroup):
     color_0: FloatVectorProperty(
         name = "Black",
         subtype = 'COLOR',
@@ -128,7 +138,7 @@ class Base:
         default = [C_FF, C_FF, C_FF],
     )
 
-    def get_palette(self):
+    def get(self):
         return [
             self.color_0,
             self.color_1,
@@ -148,38 +158,45 @@ class Base:
             self.color_15,
         ]
 
-    def draw(self, context):
-        self.layout.prop(self, "scale")
-        self.layout.prop(self, "color_0")
-        self.layout.prop(self, "color_1")
-        self.layout.prop(self, "color_2")
-        self.layout.prop(self, "color_3")
-        self.layout.prop(self, "color_4")
-        self.layout.prop(self, "color_5")
-        self.layout.prop(self, "color_6")
-        self.layout.prop(self, "color_7")
-        self.layout.prop(self, "color_8")
-        self.layout.prop(self, "color_9")
-        self.layout.prop(self, "color_10")
-        self.layout.prop(self, "color_11")
-        self.layout.prop(self, "color_12")
-        self.layout.prop(self, "color_13")
-        self.layout.prop(self, "color_14")
-        self.layout.prop(self, "color_15")
+    def draw(self, layout, context):
+        header, body = layout.panel("TOS_palette", default_closed = True)
+        header.label(text = "Palette")
 
-class ImportBase(bpy.types.Operator, ImportHelper, Base):
-    """
-    Base class for all import Operators.
-    Expects module to be set, and to contain the function
-    module.load(operator, context, file_path, scale, use_selection, use_visible)
-    """
-    def execute(self, context):
-        for file in [self.filepath]: # todo
-            self.module.load(self, context, file, self.scale, self.get_palette())
-        return { 'FINISHED' }
+        if body:
+            body.prop(self, "color_0")
+            body.prop(self, "color_1")
+            body.prop(self, "color_2")
+            body.prop(self, "color_3")
+            body.prop(self, "color_4")
+            body.prop(self, "color_5")
+            body.prop(self, "color_6")
+            body.prop(self, "color_7")
+            body.prop(self, "color_8")
+            body.prop(self, "color_9")
+            body.prop(self, "color_10")
+            body.prop(self, "color_11")
+            body.prop(self, "color_12")
+            body.prop(self, "color_13")
+            body.prop(self, "color_14")
+            body.prop(self, "color_15")
 
+class ImportBase(bpy.types.Operator, ImportHelper):
+   def execute(self, context):
+       print(context.scene.tos_transform.items)
+       self.module.load(
+           self,
+           context,
+           self.filepath,
+           context.scene.tos_palette.get(),
+           *context.scene.tos_transform.get(),
+       )
+       return { 'FINISHED' }
 
-class ExportBase(bpy.types.Operator, ExportHelper, Base):
+   def draw(self, context):
+        context.scene.tos_transform.draw(self.layout, context)
+        context.scene.tos_palette.draw(self.layout, context)
+
+class ExportBase(bpy.types.Operator, ExportHelper):
     """
     Base class for all export Operators.
     Expects module to be set, and to contain the function
@@ -187,35 +204,50 @@ class ExportBase(bpy.types.Operator, ExportHelper, Base):
     """
     bl_options = {'UNDO', 'PRESET'}
 
-    scale: FloatProperty(
-        name = "Scale",
-        min = 1.0, max = 1000.0,
-        default = 100.0,
-    )
-
     use_selection: BoolProperty(
         name = "Selected Objects",
         description = "Export selected and visible objects only",
-        default=False,
+        default = False,
     )
 
     use_visible: BoolProperty(
-        name='Visible Objects',
-        description='Export visible objects only',
-        default=False
+        name = 'Visible Objects',
+        description = 'Export visible objects only',
+        default = False
     )
 
     def draw(self, context):
         self.layout.prop(self, "use_selection")
         self.layout.prop(self, "use_visible")
-        super().draw(context)
+        context.scene.tos_transform.draw(self.layout, context)
+        context.scene.tos_palette.draw(self.layout, context)
 
     def execute(self, context):
         return self.module.save(
             self,
             context,
             self.filepath,
-            self.scale,
             self.use_selection,
             self.use_visible,
+            context.scene.tos_palette.get(),
+            *context.scene.tos_transform.get(),
         )
+
+classes = [
+    TransformPropertyGroup,
+    PalettePropertyGroup,
+]
+
+def register():
+    for c in classes:
+        bpy.utils.register_class(c)
+
+    bpy.types.Scene.tos_transform = PointerProperty(type = TransformPropertyGroup)
+    bpy.types.Scene.tos_palette = PointerProperty(type = PalettePropertyGroup)
+
+def unregister():
+    del bpy.types.Scene.tos_transform
+    del bpy.types.Scene.tos_palette
+
+    for c in classes:
+        bpy.utils.unregister_class(c)
