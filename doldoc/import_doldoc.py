@@ -23,6 +23,8 @@ def load(operator, context, file_path, scale, palette):
     for object in objects:
         context.collection.objects.link(object)
 
+    return { 'FINISHED' }
+
 def create_mesh_objects_from_doldoc(data, scale, palette):
     objects = []
     binary_data = get_binary_data(data)
@@ -30,16 +32,24 @@ def create_mesh_objects_from_doldoc(data, scale, palette):
 
     while reader.tell() < len(binary_data):
         doc_bin = read_doc_bin(reader.read)
-        data = reader.read(doc_bin.size)
+        bin = reader.read(doc_bin.size)
 
-        print(doc_bin)
+        new_objects = import_sprite.create_mesh_objects_from_sprite(bin, scale, palette)
+        rename_objects(doc_bin.number, new_objects)
 
-        try:
-            objects += import_sprite.create_mesh_objects_from_sprite(data, scale, palette)
-        except Exception as exception:
-            print("Exception:", exception)
+        objects += new_objects
 
     return objects
+
+def rename_objects(number, objects):
+    sprite_name = f"Sprite {number}"
+
+    if len(objects) == 1:
+        objects[0].name = sprite_name
+        return
+
+    for index, object in enumerate(objects):
+        object.name = f"{sprite_name} - Mesh {index}"
 
 def get_data(file_path):
     with open(file_path, 'rb') as file:
