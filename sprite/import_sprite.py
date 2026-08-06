@@ -2,7 +2,6 @@ from . import binary_sprite_import
 import bpy
 
 def load(operator, context, file_path, scale, palette):
-    # todo: textures
     with open(file_path, 'rb') as file:
         objects = create_mesh_objects_from_sprite(file.read(), scale, palette)
 

@@ -7,71 +7,55 @@ bl_info = {
     "category": "Import-Export",
 }
 
-modules = [
-    'base',
-    'import_sprite',
-    'export_sprite',
-]
-
-if "bpy" in locals():
-    import importlib
-
-    for module in modules:
-        if module in locals():
-            importlib.reload(locals()[module])
-
 import bpy
 from bpy.props import StringProperty
 
 from . import base
 from .sprite import import_sprite
 from .sprite import export_sprite
+from .doldoc import import_doldoc
 
-class ImportTOSSprite(base.ImportBase):
+class ImportSprite(base.ImportBase):
     """Import meshes from a raw TempleOS sprite."""
+    module = import_sprite
     bl_idname = "import_mesh.tos_sprite"
     bl_label = "Import TempleOS sprite"
     filename_ext = ".spt"
     filter_glob: StringProperty(default="*.spt", options={'HIDDEN'})
 
-    def execute(self, context):
-        for file in self.get_files():
-            import_sprite.load(self, context, file, self.scale, self.get_palette())
-        return { 'FINISHED' }
-
-class ExportTOSSprite(base.ExportBase):
+class ExportSprite(base.ExportBase):
     """Import meshes from a raw TempleOS sprite."""
+    module = export_sprite
     bl_idname = "export_mesh.tos_sprite"
     bl_label = "Export TempleOS sprite"
     filename_ext = ".spt"
     filter_glob: StringProperty(default="*.spt", options={'HIDDEN'})
 
-    def execute(self, context):
-        return export_sprite.save(
-            self,
-            context,
-            self.filepath,
-            self.scale,
-            self.use_selection,
-            self.use_visible,
-        )
+class ImportDolDoc(base.ImportBase):
+    """Import meshes from a DolDoc file."""
+    module = import_doldoc
+    bl_idname = "import_mesh.doldoc"
+    bl_label = "Import DolDoc"
+    filter_glob: StringProperty(default="*.dd;*.hc;*.dd.z;*.hc.z", options={'HIDDEN'})
 
 def menu_func_import(self, context):
-    self.layout.operator(ImportTOSSprite.bl_idname, text="TempleOS Sprite (.spt)")
-    pass
+    self.layout.operator(ImportSprite.bl_idname, text="TempleOS Sprite (.spt)")
+    self.layout.operator(ImportDolDoc.bl_idname, text="DolDoc (.dd/.hc/.dd.z/.hc.z)")
 
 def menu_func_export(self, context):
-    self.layout.operator(ExportTOSSprite.bl_idname, text="TempleOS Sprite (.spt)")
+    self.layout.operator(ExportSprite.bl_idname, text="TempleOS Sprite (.spt)")
 
 def register():
-    bpy.utils.register_class(ImportTOSSprite)
-    bpy.utils.register_class(ExportTOSSprite)
+    bpy.utils.register_class(ImportSprite)
+    bpy.utils.register_class(ExportSprite)
+    bpy.utils.register_class(ImportDolDoc)
     #bpy.utils.register_class(IO_FH_DolDoc)
     bpy.types.TOPBAR_MT_file_import.append(menu_func_import)
     bpy.types.TOPBAR_MT_file_export.append(menu_func_export)
 
 def unregister():
-    bpy.utils.unregister_class(ImportTOSSprite)
-    bpy.utils.unregister_class(ExportTOSSprite)
+    bpy.utils.unregister_class(ImportSprite)
+    bpy.utils.unregister_class(ExportSprite)
+    bpy.utils.unregister_class(ImportDolDoc)
     bpy.types.TOPBAR_MT_file_import.remove(menu_func_import)
     bpy.types.TOPBAR_MT_file_import.remove(menu_func_export)

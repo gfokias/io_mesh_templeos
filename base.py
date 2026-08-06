@@ -18,11 +18,16 @@ C_55 = 0.091
 C_AA = 0.402
 C_FF = 1.000
 
-class AttributeBase:
+class Base:
+    """
+    Base class for all Operators.
+    Provides scale and color properties,
+    draw and get_pallete.
+    """
     scale: FloatProperty(
         name = "Scale",
-        min = 0.001, max = 1000.0,
-        default = 0.1,
+        min = 0.0001, max = 1.0,
+        default = 0.01,
     )
 
     color_0: FloatVectorProperty(
@@ -162,17 +167,30 @@ class AttributeBase:
         self.layout.prop(self, "color_14")
         self.layout.prop(self, "color_15")
 
-class ImportBase(bpy.types.Operator, ImportHelper, AttributeBase):
-    def get_files(self): # todo
-        return [self.filepath]
+class ImportBase(bpy.types.Operator, ImportHelper, Base):
+    """
+    Base class for all import Operators.
+    Expects module to be set, and to contain the function
+    module.load(operator, context, file_path, scale, use_selection, use_visible)
+    """
+    def execute(self, context):
+        for file in [self.filepath]: # todo
+            self.module.load(self, context, file, self.scale, self.get_palette())
+        return { 'FINISHED' }
 
-class ExportBase(bpy.types.Operator, ExportHelper, AttributeBase):
+
+class ExportBase(bpy.types.Operator, ExportHelper, Base):
+    """
+    Base class for all export Operators.
+    Expects module to be set, and to contain the function
+    module.save(operator, context, file, scale, use_selection, use_visible, palette)
+    """
     bl_options = {'UNDO', 'PRESET'}
 
     scale: FloatProperty(
         name = "Scale",
-        min = 0.001, max = 1000.0,
-        default = 10.0,
+        min = 1.0, max = 1000.0,
+        default = 100.0,
     )
 
     use_selection: BoolProperty(
@@ -191,3 +209,13 @@ class ExportBase(bpy.types.Operator, ExportHelper, AttributeBase):
         self.layout.prop(self, "use_selection")
         self.layout.prop(self, "use_visible")
         super().draw(context)
+
+    def execute(self, context):
+        return self.module.save(
+            self,
+            context,
+            self.filepath,
+            self.scale,
+            self.use_selection,
+            self.use_visible,
+        )
