@@ -2,6 +2,7 @@ import enum
 import typing
 import struct
 
+
 class Sprite(enum.IntEnum):
     END = 0
     COLOR = 1
@@ -34,10 +35,12 @@ class Sprite(enum.IntEnum):
     TEXT_BOX = 28
     TEXT_DIAMOND = 29
 
+
 class SpriteVertex(typing.NamedTuple):
     x: int
     y: int
     z: int
+
 
 class SpriteTri(typing.NamedTuple):
     color: int
@@ -45,9 +48,11 @@ class SpriteTri(typing.NamedTuple):
     b: int
     c: int
 
+
 class SpriteMesh(typing.NamedTuple):
     vertices: [SpriteVertex]
     triangles: [SpriteTri]
+
 
 STATIC_SPRITE_LENGTHS = {
     Sprite.END: 0,

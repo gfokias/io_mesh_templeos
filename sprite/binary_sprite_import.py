@@ -1,9 +1,4 @@
-from .binary_sprite import (
-    Sprite,
-    SpriteMesh,
-    SpriteVertex,
-    SpriteTri
-)
+from .binary_sprite import Sprite, SpriteMesh, SpriteVertex, SpriteTri
 import struct
 import io
 
@@ -27,6 +22,7 @@ STATIC_SPRITE_LENGTHS = {
     Sprite.ARROW: 16,
 }
 
+
 def meshes_from_sprite(data, scale):
     meshes = []
     reader = io.BytesIO(data)
@@ -41,6 +37,9 @@ def meshes_from_sprite(data, scale):
             case Sprite.MESH:
                 mesh = mesh_from_mesh_sprite(reader.read, scale)
 
+            case Sprite.END:
+                break
+
             case _:
                 mesh = None
                 skip_sprite(sprite, reader.read)
@@ -49,6 +48,7 @@ def meshes_from_sprite(data, scale):
             meshes.append(mesh)
 
     return meshes
+
 
 def mesh_from_shiftable_mesh_sprite(read, scale):
     x = read_int(read) * scale
@@ -63,6 +63,7 @@ def mesh_from_shiftable_mesh_sprite(read, scale):
         mesh.vertices[index].z += z
 
     return mesh
+
 
 def mesh_from_mesh_sprite(read, scale):
     mesh = SpriteMesh([], [])
@@ -85,6 +86,7 @@ def mesh_from_mesh_sprite(read, scale):
 
     return mesh
 
+
 def skip_sprite(sprite, read):
     match sprite:
         case Sprite.POLYPT:
@@ -93,9 +95,13 @@ def skip_sprite(sprite, read):
         case Sprite.POLYLINE:
             read(read_int(read) * STATIC_SPRITE_LENGTHS[Sprite.LINE])
 
-        case Sprite.BSPLINE2 | Sprite.BSPLINE2_CLOSED | \
-             Sprite.BSPLINE3 | Sprite.BSPLINE3_CLOSED:
-            read(read_int(read)) # U8s
+        case (
+            Sprite.BSPLINE2
+            | Sprite.BSPLINE2_CLOSED
+            | Sprite.BSPLINE3
+            | Sprite.BSPLINE3_CLOSED
+        ):
+            read(read_int(read))  # U8s
 
         case Sprite.BITMAP:
             _x = read_int(read)
@@ -107,14 +113,16 @@ def skip_sprite(sprite, read):
         case Sprite.TEXT | Sprite.TEXT_BOX | Sprite.TEXT_DIAMOND:
             _x = read_int(read)
             _y = read_int(read)
-            while read(1) != b'\0':
+            while read(1) != b"\0":
                 pass
 
         case _:
             read(STATIC_SPRITE_LENGTHS[sprite])
 
+
 def read_byte(read):
     return int.from_bytes(read(1))
 
+
 def read_int(read):
-    return struct.unpack('<i', read(4))[0]
+    return struct.unpack("<i", read(4))[0]

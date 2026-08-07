@@ -7,13 +7,16 @@ import io
 import struct
 import typing
 
+
 class DocBin(typing.NamedTuple):
     number: int
     flags: int
     size: int
     use_count: int
 
+
 DOCBIN_SIZE = 16
+
 
 def load(operator, context, file_path, scale, palette):
     """Parse a DolDoc stored on file_path"""
@@ -23,7 +26,8 @@ def load(operator, context, file_path, scale, palette):
     for object in objects:
         context.collection.objects.link(object)
 
-    return { 'FINISHED' }
+    return {'FINISHED'}
+
 
 def create_mesh_objects_from_doldoc(data, scale, palette):
     objects = []
@@ -41,6 +45,7 @@ def create_mesh_objects_from_doldoc(data, scale, palette):
 
     return objects
 
+
 def rename_objects(number, objects):
     sprite_name = f"Sprite {number}"
 
@@ -51,18 +56,22 @@ def rename_objects(number, objects):
     for index, object in enumerate(objects):
         object.name = f"{sprite_name} - Mesh {index}"
 
+
 def get_data(file_path):
-    with open(file_path, 'rb') as file:
+    with open(file_path, "rb") as file:
         if is_compressed(file_path):
             return decompress.from_bytes(file.read())
         else:
             return file.read()
 
+
 def is_compressed(file_path):
     return file_path[-2:].upper() == ".Z"
 
+
 def get_binary_data(data):
-    return data[data.find(b'\0', 1) + 1:]
+    return data[data.find(b"\0", 1) + 1 :]
+
 
 def read_doc_bin(read):
-    return DocBin(*struct.unpack('<IIII', read(DOCBIN_SIZE)))
+    return DocBin(*struct.unpack("<IIII", read(DOCBIN_SIZE)))

@@ -1,13 +1,15 @@
 import struct
 from . import binary_sprite_export
 
-def save(operator, context, file_path, scale, use_selection, use_visible):
-    data = get_data(context, scale, use_selection, use_visible) # todo: palette
 
-    with open(file_path, 'wb') as file:
+def save(operator, context, file_path, scale, use_selection, use_visible):
+    data = get_data(context, scale, use_selection, use_visible)  # todo: palette
+
+    with open(file_path, "wb") as file:
         file.write(data)
 
-    return { 'FINISHED' }
+    return {'FINISHED'}
+
 
 def get_data(context, scale, use_selection, use_visible):
     sprite_data = b""
@@ -27,6 +29,5 @@ def get_data(context, scale, use_selection, use_visible):
     if not sprite_data:
         raise Exception("No meshes found")
 
-    sprite_data += b'\0'
+    sprite_data += b"\0"
     return sprite_data
-

@@ -1,12 +1,16 @@
 from . import binary_sprite_import
 import bpy
 
-def load(operator, context, file_path, scale, palette):
-    with open(file_path, 'rb') as file:
+
+def load(operator, context, file_path, palette, scale, axis_forward, axis_up):
+    with open(file_path, "rb") as file:
         objects = create_mesh_objects_from_sprite(file.read(), scale, palette)
+        matrix = axis_conversion(from_forward=axis_forward, from_up=axis_up).to_4x4()
 
         for object in objects:
+            object.matrix_world = matrix * object.matrix_world
             context.collection.objects.link(object)
+
 
 def create_mesh_objects_from_sprite(data, scale, palette):
     objects = []
@@ -26,8 +30,10 @@ def create_mesh_objects_from_sprite(data, scale, palette):
 
     return objects
 
+
 def get_faces(triangles):
     return list(map(lambda tri: (tri.a, tri.b, tri.c), triangles))
+
 
 def create_color_materials(mesh, palette):
     materials = []
@@ -41,5 +47,3 @@ def create_color_materials(mesh, palette):
         materials.append(material)
 
     return materials
-
-

@@ -2,16 +2,16 @@ from .binary_sprite import Sprite
 import bmesh
 import struct
 
+
 def sprite_from_mesh(mesh, scale):
     if mesh.vertices is None:
-        return b''
+        return b""
 
-    sprite_data = b''
+    sprite_data = b""
     triangulate(mesh)
 
-
     sprite_data = struct.pack(
-        '<Bii',
+        "<Bii",
         Sprite.MESH,
         len(mesh.vertices),
         len(mesh.polygons),
@@ -19,22 +19,24 @@ def sprite_from_mesh(mesh, scale):
 
     for vertex in mesh.vertices:
         scaled_vertex = map(lambda x: int(x * scale), vertex.co)
-        sprite_data += struct.pack('<iii', *scaled_vertex)
+        sprite_data += struct.pack("<iii", *scaled_vertex)
 
     for face in mesh.polygons:
         color = get_face_color(mesh, face)
-        sprite_data += struct.pack('<iiii', color, *face.vertices)
+        sprite_data += struct.pack("<iiii", color, *face.vertices)
 
     return sprite_data
+
 
 def triangulate(mesh):
     b_mesh = bmesh.new()
     b_mesh.from_mesh(mesh)
 
-    bmesh.ops.triangulate(b_mesh, faces = b_mesh.faces[:])
+    bmesh.ops.triangulate(b_mesh, faces=b_mesh.faces[:])
     b_mesh.to_mesh(mesh)
 
     b_mesh.free()
+
 
 def get_face_color(mesh, face):
     if len(mesh.materials) == 0:
