@@ -51,9 +51,9 @@ def meshes_from_sprite(data, scale):
 
 
 def mesh_from_shiftable_mesh_sprite(read, scale):
-    x = read_int(read) * scale
-    y = read_int(read) * scale
-    z = read_int(read) * scale
+    x = read_int(read) / scale
+    y = read_int(read) / scale
+    z = read_int(read) / scale
 
     mesh = mesh_from_mesh_sprite(read, scale)
 
@@ -72,9 +72,9 @@ def mesh_from_mesh_sprite(read, scale):
     triangle_length = read_int(read)
 
     for _ in range(0, vertex_length):
-        x = read_int(read) * scale
-        y = read_int(read) * scale
-        z = read_int(read) * scale
+        x = read_int(read) / scale
+        y = read_int(read) / scale
+        z = read_int(read) / scale
         mesh.vertices.append(SpriteVertex(x, y, z))
 
     for _ in range(0, triangle_length):

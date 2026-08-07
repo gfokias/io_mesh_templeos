@@ -1,18 +1,19 @@
 from . import binary_sprite_import
 import bpy
-
+from bpy_extras.io_utils import axis_conversion
 
 def load(operator, context, file_path, palette, scale, axis_forward, axis_up):
+    axis_matrix = axis_conversion(from_forward=axis_forward, from_up=axis_up).to_4x4()
+
     with open(file_path, "rb") as file:
-        objects = create_mesh_objects_from_sprite(file.read(), scale, palette)
-        matrix = axis_conversion(from_forward=axis_forward, from_up=axis_up).to_4x4()
+        objects = create_mesh_objects_from_sprite(file.read(), palette, scale)
 
         for object in objects:
-            object.matrix_world = matrix * object.matrix_world
+            object.matrix_world = axis_matrix @ object.matrix_world
             context.collection.objects.link(object)
 
 
-def create_mesh_objects_from_sprite(data, scale, palette):
+def create_mesh_objects_from_sprite(data, palette, scale):
     objects = []
     meshes = binary_sprite_import.meshes_from_sprite(data, scale)
 

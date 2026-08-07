@@ -2,6 +2,8 @@ import importlib
 from . import decompress
 from ..sprite import import_sprite
 
+from bpy_extras.io_utils import axis_conversion
+
 import enum
 import io
 import struct
@@ -18,12 +20,15 @@ class DocBin(typing.NamedTuple):
 DOCBIN_SIZE = 16
 
 
-def load(operator, context, file_path, scale, palette):
+def load(operator, context, file_path, palette, scale, axis_forward, axis_up):
     """Parse a DolDoc stored on file_path"""
     data = get_data(file_path)
-    objects = create_mesh_objects_from_doldoc(data, scale, palette)
+
+    objects = create_mesh_objects_from_doldoc(data, palette, scale)
+    axis_matrix = axis_conversion(from_forward=axis_forward, from_up=axis_up).to_4x4()
 
     for object in objects:
+        object.matrix_world = axis_matrix @ object.matrix_world
         context.collection.objects.link(object)
 
     return {'FINISHED'}
