@@ -41,4 +41,4 @@ def triangulate(mesh):
 def get_face_color(mesh, face):
     if len(mesh.materials) == 0:
         return 0
-    return mesh.materials[face.material_index].get("TempleOS Index", 0)
+    return mesh.materials[face.material_index].get("tos_index", 0)

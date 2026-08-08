@@ -20,11 +20,11 @@ class DocBin(typing.NamedTuple):
 DOCBIN_SIZE = 16
 
 
-def load(operator, context, file_path, palette, scale, axis_forward, axis_up):
+def load(operator, context, file_path, materials, scale, axis_forward, axis_up):
     """Parse a DolDoc stored on file_path"""
     data = get_data(file_path)
 
-    objects = create_mesh_objects_from_doldoc(data, palette, scale)
+    objects = create_mesh_objects_from_doldoc(data, materials, scale)
     axis_matrix = axis_conversion(from_forward=axis_forward, from_up=axis_up).to_4x4()
 
     if len(objects) == 0:
@@ -35,7 +35,7 @@ def load(operator, context, file_path, palette, scale, axis_forward, axis_up):
         context.collection.objects.link(object)
 
 
-def create_mesh_objects_from_doldoc(data, scale, palette):
+def create_mesh_objects_from_doldoc(data, materials, scale):
     objects = []
     binary_data = get_binary_data(data)
     reader = io.BytesIO(binary_data)
@@ -44,7 +44,11 @@ def create_mesh_objects_from_doldoc(data, scale, palette):
         doc_bin = read_doc_bin(reader.read)
         bin = reader.read(doc_bin.size)
 
-        new_objects = import_sprite.create_mesh_objects_from_sprite(bin, scale, palette)
+        new_objects = import_sprite.create_mesh_objects_from_sprite(
+            bin,
+            materials,
+            scale,
+        )
         rename_objects(doc_bin.number, new_objects)
 
         objects += new_objects

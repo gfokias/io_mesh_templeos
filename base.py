@@ -1,3 +1,4 @@
+from . import materials
 import bpy
 import os
 
@@ -195,12 +196,14 @@ class ImportBase(bpy.types.Operator, ImportHelper):
     def execute(self, context):
         directory = os.path.dirname(self.filepath)
 
+        materials.recolor(context, context.scene.tos_palette.get())
+
         for file in self.files:
             self.module.load(
                 self,
                 context,
                 os.path.join(directory, file.name),
-                context.scene.tos_palette.get(),
+                materials.get(context),
                 *context.scene.tos_transform.get(),
             )
         return {"FINISHED"}
@@ -229,9 +232,10 @@ class ExportBase(bpy.types.Operator, ExportHelper):
         self.layout.prop(self, "use_selection")
         self.layout.prop(self, "use_visible")
         context.scene.tos_transform.draw(self.layout, context)
-        context.scene.tos_palette.draw(self.layout, context)
 
     def execute(self, context):
+        materials.recolor(context, context.scene.tos_palette.get())
+
         return self.module.save(
             self,
             context,
