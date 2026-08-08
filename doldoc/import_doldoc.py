@@ -27,11 +27,12 @@ def load(operator, context, file_path, palette, scale, axis_forward, axis_up):
     objects = create_mesh_objects_from_doldoc(data, palette, scale)
     axis_matrix = axis_conversion(from_forward=axis_forward, from_up=axis_up).to_4x4()
 
+    if len(objects) == 0:
+        operator.report({'WARNING'}, f"Could not import meshes from {file_path}")
+
     for object in objects:
         object.matrix_world = axis_matrix @ object.matrix_world
         context.collection.objects.link(object)
-
-    return {'FINISHED'}
 
 
 def create_mesh_objects_from_doldoc(data, scale, palette):
