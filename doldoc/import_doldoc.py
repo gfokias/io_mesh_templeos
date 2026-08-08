@@ -1,5 +1,5 @@
 import importlib
-from . import decompress
+from ..decompress import decompress
 from ..sprite import import_sprite
 
 from bpy_extras.io_utils import axis_conversion
