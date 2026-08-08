@@ -201,7 +201,6 @@ void expand(Ctx& ctx)
     base_code = get_code(ctx);
 
     if (ctx.current_entry == &ctx.entry[base_code]) {
-      fprintf(stderr, "%i %i\n", base_code, code);
       push(last_character, ctx);
       code = last_code;
     } else {
