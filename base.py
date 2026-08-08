@@ -188,21 +188,24 @@ class PalettePropertyGroup(bpy.types.PropertyGroup):
 class ImportBase(bpy.types.Operator, ImportHelper):
     bl_options = {'UNDO', 'PRESET'}
 
+    directory: bpy.props.StringProperty(
+        subtype='DIR_PATH',
+        options={'SKIP_SAVE', 'HIDDEN'}
+    )
+
     files: CollectionProperty(
         name="File Path",
         type=bpy.types.OperatorFileListElement,
     )
 
     def execute(self, context):
-        directory = os.path.dirname(self.filepath)
-
         materials.recolor(context, context.scene.tos_palette.get())
 
         for file in self.files:
             self.module.load(
                 self,
                 context,
-                os.path.join(directory, file.name),
+                os.path.join(self.directory, file.name),
                 materials.get(context),
                 *context.scene.tos_transform.get(),
             )
@@ -211,6 +214,9 @@ class ImportBase(bpy.types.Operator, ImportHelper):
     def draw(self, context):
         context.scene.tos_transform.draw(self.layout, context)
         context.scene.tos_palette.draw(self.layout, context)
+
+    def invoke(self, context, event):
+        return self.invoke_popup(context)
 
 
 class ExportBase(bpy.types.Operator, ExportHelper):

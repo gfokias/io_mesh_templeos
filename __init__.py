@@ -9,6 +9,7 @@ bl_info = {
 
 import bpy
 from bpy.props import StringProperty
+from bpy_extras.io_utils import poll_file_object_drop
 
 from . import base
 from .sprite import import_sprite
@@ -45,6 +46,38 @@ class ImportDolDoc(base.ImportBase):
     filter_glob: StringProperty(default="*.dd;*.hc;*.dd.z;*.hc.z", options={'HIDDEN'})
 
 
+class IO_FH_spt(bpy.types.FileHandler):
+    bl_idname = "IO_FH_spt"
+    bl_label = ".SPT (TempleOS)"
+    bl_import_operator = ImportSprite.bl_idname
+    bl_export_operator = ExportSprite.bl_idname
+    bl_file_extensions = ".spt"
+
+    @classmethod
+    def poll_drop(_class, context):
+        return poll_file_object_drop(context)
+
+
+class IO_FH_doldoc(bpy.types.FileHandler):
+    bl_idname = "IO_FH_doldoc"
+    bl_label = "DolDoc (TempleOS)"
+    bl_import_operator = ImportDolDoc.bl_idname
+    bl_file_extensions = ".dd;.hc;.z"
+
+    @classmethod
+    def poll_drop(_class, context):
+        return poll_file_object_drop(context)
+
+
+classes = [
+    ImportSprite,
+    ExportSprite,
+    ImportDolDoc,
+    IO_FH_spt,
+    IO_FH_doldoc,
+]
+
+
 def menu_func_import(self, context):
     self.layout.operator(ImportDolDoc.bl_idname, text="DolDoc (.dd/.hc/.dd.z/.hc.z)")
     self.layout.operator(ImportSprite.bl_idname, text="TempleOS Sprite (.spt)")
@@ -56,18 +89,19 @@ def menu_func_export(self, context):
 
 def register():
     base.register()
-    bpy.utils.register_class(ImportSprite)
-    bpy.utils.register_class(ExportSprite)
-    bpy.utils.register_class(ImportDolDoc)
-    # bpy.utils.register_class(IO_FH_DolDoc)
+
+    for c in classes:
+        bpy.utils.register_class(c)
+
     bpy.types.TOPBAR_MT_file_import.append(menu_func_import)
     bpy.types.TOPBAR_MT_file_export.append(menu_func_export)
 
 
 def unregister():
     base.unregister()
-    bpy.utils.unregister_class(ImportSprite)
-    bpy.utils.unregister_class(ExportSprite)
-    bpy.utils.unregister_class(ImportDolDoc)
+
+    for c in classes:
+        bpy.utils.unregister_class(c)
+
     bpy.types.TOPBAR_MT_file_import.remove(menu_func_import)
     bpy.types.TOPBAR_MT_file_import.remove(menu_func_export)

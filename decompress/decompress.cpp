@@ -257,8 +257,3 @@ bool decompress(FILE* input, FILE* output)
 
   return true;
 }
-
-int main()
-{
-  decompress(fopen("/mnt/Demo/Games/Talons.HC.Z", "r"), stdout);
-}
