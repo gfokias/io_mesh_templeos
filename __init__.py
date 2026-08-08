@@ -1,7 +1,8 @@
 bl_info = {
     "name": "TempleOS formats",
     "author": "G. Fokias",
-    "version": (0, 0, 0),
+    "version": (0, 0, 1),
+    "blender": (4, 3, 2),
     "location": "File > Import-Export",
     "description": "Import and export TempleOS meshes",
     "category": "Import-Export",
