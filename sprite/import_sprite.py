@@ -15,7 +15,11 @@ def load(operator, context, file_path, palette, scale, axis_forward, axis_up):
 
 def create_mesh_objects_from_sprite(data, palette, scale):
     objects = []
-    meshes = binary_sprite_import.meshes_from_sprite(data, scale)
+
+    try:
+        meshes = binary_sprite_import.meshes_from_sprite(data, scale)
+    except:
+        return []
 
     for mesh in meshes:
         object_mesh = bpy.data.meshes.new("Mesh")

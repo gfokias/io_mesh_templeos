@@ -108,7 +108,7 @@ def skip_sprite(sprite, read):
             _y = read_int(read)
             width = read_int(read)
             height = read_int(read)
-            read(width * height)
+            read(width * height * 3)
 
         case Sprite.TEXT | Sprite.TEXT_BOX | Sprite.TEXT_DIAMOND:
             _x = read_int(read)
