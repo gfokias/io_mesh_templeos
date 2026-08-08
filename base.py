@@ -1,7 +1,9 @@
 import bpy
+import os
 
 from bpy.props import (
     BoolProperty,
+    CollectionProperty,
     FloatProperty,
     FloatVectorProperty,
     PointerProperty,
@@ -185,14 +187,22 @@ class PalettePropertyGroup(bpy.types.PropertyGroup):
 class ImportBase(bpy.types.Operator, ImportHelper):
     bl_options = {'UNDO', 'PRESET'}
 
+    files: CollectionProperty(
+        name="File Path",
+        type=bpy.types.OperatorFileListElement,
+    )
+
     def execute(self, context):
-        self.module.load(
-            self,
-            context,
-            self.filepath,
-            context.scene.tos_palette.get(),
-            *context.scene.tos_transform.get(),
-        )
+        directory = os.path.dirname(self.filepath)
+
+        for file in self.files:
+            self.module.load(
+                self,
+                context,
+                os.path.join(directory, file.name),
+                context.scene.tos_palette.get(),
+                *context.scene.tos_transform.get(),
+            )
         return {"FINISHED"}
 
     def draw(self, context):
