@@ -102,15 +102,13 @@ bool is_character(int16_t code, Ctx& ctx)
 
 void seek_hashless_entry_index(Ctx& ctx)
 {
-  ctx.entry_i++;
-
-  while (ctx.hash[ctx.entry_i] != NULL) {
+  do {
     ctx.entry_i++;
 
     if (ctx.entry_i == 1 << ctx.code_size) {
       ctx.entry_i = ctx.min_entry;
     }
-  }
+  } while (ctx.hash[ctx.entry_i] != NULL);
 }
 
 void unlink_hash_entry(Entry*& hash, Entry* to_unlink)
@@ -203,6 +201,7 @@ void expand(Ctx& ctx)
     base_code = get_code(ctx);
 
     if (ctx.current_entry == &ctx.entry[base_code]) {
+      fprintf(stderr, "%i %i\n", base_code, code);
       push(last_character, ctx);
       code = last_code;
     } else {
@@ -258,4 +257,9 @@ bool decompress(FILE* input, FILE* output)
   }
 
   return true;
+}
+
+int main()
+{
+  decompress(fopen("/mnt/Demo/Games/Talons.HC.Z", "r"), stdout);
 }
