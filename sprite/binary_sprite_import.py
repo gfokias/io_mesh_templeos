@@ -42,7 +42,10 @@ def meshes_from_sprite(data, scale):
 
             case _:
                 mesh = None
-                skip_sprite(sprite, reader.read)
+                try:
+                    skip_sprite(sprite, reader.read)
+                except: # Invalid
+                    break
 
         if mesh is not None:
             meshes.append(mesh)
