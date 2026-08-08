@@ -23,7 +23,7 @@ C_AA = 0.402
 C_FF = 1.000
 
 
-@orientation_helper(axis_forward="Z", axis_up="-Y")
+@orientation_helper(axis_forward="-Z", axis_up="-Y")
 class TransformPropertyGroup(bpy.types.PropertyGroup):
     scale: FloatProperty(
         name="Scale",
