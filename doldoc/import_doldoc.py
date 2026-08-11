@@ -31,7 +31,7 @@ def load(operator, context, file_path, materials, scale, axis_forward, axis_up):
         operator.report({'WARNING'}, f"Could not import meshes from {file_path}")
 
     for object in objects:
-        object.matrix_world = axis_matrix @ object.matrix_world
+        object.data.transform(axis_matrix)
         context.collection.objects.link(object)
 
 

@@ -3,7 +3,7 @@ import bmesh
 import struct
 
 
-def sprite_from_mesh(mesh, location, scale):
+def sprite_from_mesh(mesh, scale):
     if mesh.vertices is None:
         return b""
 
@@ -13,9 +13,8 @@ def sprite_from_mesh(mesh, location, scale):
     scale_coordinate = lambda x: int(x * scale)
 
     sprite_data = struct.pack(
-        "<Biiiii",
-        Sprite.SHIFTABLE_MESH,
-        *map(scale_coordinate, location),
+        "<Bii",
+        Sprite.MESH,
         len(mesh.vertices),
         len(mesh.polygons),
     )

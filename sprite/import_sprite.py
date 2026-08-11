@@ -11,7 +11,7 @@ def load(operator, context, file_path, materials, scale, axis_forward, axis_up):
         objects = create_mesh_objects_from_sprite(file.read(), materials, scale)
 
         for object in objects:
-            object.matrix_world = axis_matrix @ object.matrix_world
+            object.data.transform(axis_matrix)
             context.collection.objects.link(object)
 
 

@@ -25,8 +25,7 @@ def save(
 def get_data(context, scale, use_selection, use_visible, axis_forward, axis_up):
     sprite_data = b""
 
-    axis_matrix = axis_conversion(from_forward=axis_forward, from_up=axis_up).to_4x4()
-    inverse_axis_matrix = axis_matrix.inverted()
+    axis_matrix = axis_conversion(to_forward=axis_forward, to_up=axis_up).to_4x4()
 
     if use_selection:
         objects = context.selected_objects
@@ -38,19 +37,16 @@ def get_data(context, scale, use_selection, use_visible, axis_forward, axis_up):
 
     for object in objects:
         if object.type == "MESH":
-            should_transform = object.matrix_world == mathutils.Matrix() # Better way?
+            transformation_matrix = axis_matrix @ object.matrix_world
 
-            if should_transform:
-                object.data.transform(axis_matrix)
+            object.data.transform(transformation_matrix)
 
             sprite_data += binary_sprite_export.sprite_from_mesh(
                 object.data,
-                object.location,
-                scale
+                scale,
             )
 
-            if should_transform:
-                object.data.transform(inverse_axis_matrix)
+            object.data.transform(transformation_matrix.inverted())
 
     if not sprite_data:
         raise Exception("No meshes found")
