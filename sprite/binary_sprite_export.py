@@ -3,22 +3,25 @@ import bmesh
 import struct
 
 
-def sprite_from_mesh(mesh, scale):
+def sprite_from_mesh(mesh, location, scale):
     if mesh.vertices is None:
         return b""
 
     sprite_data = b""
     triangulate(mesh)
 
+    scale_coordinate = lambda x: int(x * scale)
+
     sprite_data = struct.pack(
-        "<Bii",
-        Sprite.MESH,
+        "<Biiiii",
+        Sprite.SHIFTABLE_MESH,
+        *map(scale_coordinate, location),
         len(mesh.vertices),
         len(mesh.polygons),
     )
 
     for vertex in mesh.vertices:
-        scaled_vertex = map(lambda x: int(x * scale), vertex.co)
+        scaled_vertex = map(scale_coordinate, vertex.co)
         sprite_data += struct.pack("<iii", *scaled_vertex)
 
     for face in mesh.polygons:

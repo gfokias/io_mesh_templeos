@@ -60,10 +60,8 @@ def mesh_from_shiftable_mesh_sprite(read, scale):
 
     mesh = mesh_from_mesh_sprite(read, scale)
 
-    for index, _ in enumerate(mesh.vertices):
-        mesh.vertices[index].x += x
-        mesh.vertices[index].y += y
-        mesh.vertices[index].z += z
+    for index, vertex in enumerate(mesh.vertices):
+        mesh.vertices[index] = SpriteVertex(x + vertex.x, y + vertex.y, z + vertex.z)
 
     return mesh
 

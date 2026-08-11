@@ -43,7 +43,11 @@ def get_data(context, scale, use_selection, use_visible, axis_forward, axis_up):
             if should_transform:
                 object.data.transform(axis_matrix)
 
-            sprite_data += binary_sprite_export.sprite_from_mesh(object.data, scale)
+            sprite_data += binary_sprite_export.sprite_from_mesh(
+                object.data,
+                object.location,
+                scale
+            )
 
             if should_transform:
                 object.data.transform(inverse_axis_matrix)
